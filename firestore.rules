@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && 
+             data.score is int && 
+             data.timestamp is timestamp;
+    }
+
+    // Leaderboard rules
+    match /leaderboard/{entryId} {
+      allow read: if true; // Public leaderboard
+      allow create: if isAuthenticated() && isValidLeaderboardEntry(request.resource.data);
+      allow update, delete: if false; // Scores are immutable
+    }
+
+    // Player profile rules
+    match /players/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}
