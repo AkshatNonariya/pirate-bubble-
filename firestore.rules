@@ -12,9 +12,11 @@ service cloud.firestore {
     }
 
     function isValidLeaderboardEntry(data) {
-      return data.userId is string && 
-             data.score is int && 
-             data.timestamp is timestamp;
+      return data.keys().hasAll(["userId", "score", "timestamp"]) &&
+             data.keys().hasOnly(["userId", "score", "timestamp"]) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.score is int && data.score >= 0 &&
+             data.timestamp is timestamp && data.timestamp == request.time;
     }
 
     // Leaderboard rules

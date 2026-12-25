@@ -1,16 +1,9 @@
 import { initializeApp, FirebaseApp } from 'firebase/app';
 import { getAuth, signInAnonymously, Auth } from 'firebase/auth';
-import { getFirestore, collection, addDoc, query, orderBy, limit, getDocs, Firestore } from 'firebase/firestore';
+import { getFirestore, collection, addDoc, query, orderBy, limit, getDocs, serverTimestamp, Firestore } from 'firebase/firestore';
 
-// This will be populated by the set_up_firebase tool
-let firebaseConfig: any = null;
-try {
-  // @ts-ignore
-  import config from '../../firebase-applet-config.json';
-  firebaseConfig = config;
-} catch (e) {
-  console.warn("Firebase config not found. Running in offline mode.");
-}
+// Firebase browser configuration is public; access is enforced by rules.
+import firebaseConfig from "../../firebase-applet-config.json";
 
 let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
@@ -43,12 +36,12 @@ export const loginAnonymously = async () => {
 };
 
 export const saveScore = async (userId: string, score: number) => {
-  if (!db) return;
+  if (!db || auth?.currentUser?.uid !== userId || !Number.isSafeInteger(score) || score < 0) return;
   try {
     await addDoc(collection(db, 'leaderboard'), {
       userId,
       score,
-      timestamp: new Date()
+      timestamp: serverTimestamp()
     });
   } catch (error) {
     console.error("Error saving score:", error);

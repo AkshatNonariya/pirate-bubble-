@@ -1,20 +1,34 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Pirate: Bubble Shooter
 
-# Run and deploy your AI Studio app
+A celestial pirate-themed browser game prototype with bubble physics, level progression, lives, upgrades, local saves, and optional Firebase score storage.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/6e675fe1-c818-4707-8c77-8816819fff9e
+Requires Node.js 22+ and npm.
 
-## Run Locally
+```sh
+npm ci
+npm run dev
+```
 
-**Prerequisites:**  Node.js
+Open the Vite development URL printed in the terminal.
 
+## Verify quality
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```sh
+python3 scripts/secret_guard.py
+npm run lint
+npm run build
+npm audit --package-lock-only --audit-level=high
+```
+
+The core game does not require a Gemini API key. Firebase client configuration can be provided for the optional score service. Its browser API key is not an administrative credential; restrict it to the required Firebase APIs.
+
+## Security and deployment
+
+- Keep secret AI or payment keys out of client-side Vite definitions and Git.
+- Apply the checked-in Firestore rules to the intended Firebase database and test them with the emulator before production deployment.
+- Player identities and accepted fields are validated by the leaderboard rules. Browser-submitted scores are not a trusted anti-cheat system; production leaderboards should use authoritative server-side scoring, App Check, and appropriate rate limits.
+- The source archive is a historical snapshot and is not the current deployable version.
+
+[Original AI Studio project](https://ai.studio/apps/6e675fe1-c818-4707-8c77-8816819fff9e)
